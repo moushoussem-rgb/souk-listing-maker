@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Souk Listing Maker — Photo in. Listing out.</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --green: #0d6e4f; --green-dark: #0a573d; --gold: #e3b341;
+    --ink: #22303c; --muted: #6b7a86; --bg: #faf6ef; --card: #ffffff;
+    --line: #e4ddd0;
+  }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100vh; padding: 18px 14px 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 18px; }
+  header h1 { font-size: 27px; color: var(--green-dark); letter-spacing: .3px; }
+  header h1 .gold { color: #b57f1f; }
+  header p { color: var(--muted); margin-top: 5px; font-size: 15px; }
+
+  .lang-toggle { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
+  .lang-btn {
+    border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 7px 18px; border-radius: 999px; font-size: 14px; cursor: pointer; font-weight: 600;
+  }
+  .lang-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; box-shadow: 0 2px 10px rgba(34,48,60,.05);
+  }
+  label.field-label { display: block; font-size: 13px; font-weight: 700; color: var(--green-dark); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .6px; }
+  label.field-label:first-child { margin-top: 0; }
+
+  .photo-box {
+    display: block; border: 2px dashed #cfc6b2; border-radius: 14px; background: #fffdf7;
+    min-height: 150px; cursor: pointer; overflow: hidden; text-align: center;
+  }
+  .photo-box #photoTap { padding: 42px 10px; color: var(--muted); font-size: 15px; }
+  .photo-box #photoTap .photo-icon { display: block; font-size: 34px; margin-bottom: 8px; }
+  .photo-box img { width: 100%; max-height: 300px; object-fit: cover; display: block; }
+
+  select, input[type="text"] {
+    width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid var(--line);
+    border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .row { display: flex; gap: 10px; }
+  .row > div { flex: 1; }
+
+  #generateBtn {
+    width: 100%; margin-top: 20px; padding: 15px; font-size: 18px; font-weight: 700;
+    background: var(--green); color: #fff; border: none; border-radius: 12px; cursor: pointer;
+  }
+  #generateBtn:active { background: var(--green-dark); }
+  #generateBtn:disabled { opacity: .6; }
+
+  #resultCard { margin-top: 18px; }
+  .result-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .result-head h2 { font-size: 17px; color: var(--green-dark); }
+  #engineBadge {
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    background: #eef4ee; color: var(--green-dark); border: 1px solid #cfe0d4; white-space: nowrap;
+  }
+  #engineBadge[data-engine="firebase"] { background: #fff4d6; color: #8a5f10; border-color: #ecd9a0; }
+  #engineBadge[data-engine="ondevice"] { background: #e2f0e9; color: var(--green-dark); border-color: #bcd8c9; }
+  #engineBadge[data-engine="offline"]  { background: #f0ede6; color: #6b6252; border-color: #ddd5c3; }
+  #rTitle { font-size: 20px; line-height: 1.3; margin-bottom: 8px; }
+  #rDesc { white-space: pre-line; font-size: 15.5px; line-height: 1.55; color: #33424e; }
+  .price-row { margin-top: 14px; font-size: 15px; color: var(--muted); }
+  .price-row b { font-size: 24px; color: #b57f1f; }
+  #rTags { margin-top: 8px; color: var(--green); font-size: 14.5px; line-height: 1.5; word-break: break-word; }
+  #copyBtn {
+    width: 100%; margin-top: 16px; padding: 13px; font-size: 16px; font-weight: 700;
+    background: var(--gold); color: #3d2c05; border: none; border-radius: 12px; cursor: pointer;
+  }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; margin-top: 22px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Souk <span class="gold">Listing</span> Maker</h1>
+    <p data-i18n="tagline">Photo in. Ready-to-post listing out.</p>
+  </header>
+
+  <div class="lang-toggle">
+    <button class="lang-btn" data-lang="ar">العربية</button>
+    <button class="lang-btn" data-lang="fr">Français</button>
+    <button class="lang-btn active" data-lang="en">English</button>
+  </div>
+
+  <div class="card">
+    <label class="field-label" data-i18n="photoLabel">Photo of the item</label>
+    <label class="photo-box" for="photoInput">
+      <div id="photoTap"><span class="photo-icon">📷</span><span data-i18n="photoTap">Tap to add a photo</span></div>
+      <img id="photoPreview" alt="" hidden>
+    </label>
+    <input type="file" id="photoInput" accept="image/*" hidden>
+
+    <div class="row">
+      <div>
+        <label class="field-label" for="category" data-i18n="category">Category</label>
+        <select id="category"></select>
+      </div>
+      <div>
+        <label class="field-label" for="condition" data-i18n="condition">Condition</label>
+        <select id="condition"></select>
+      </div>
+    </div>
+
+    <label class="field-label" for="note" data-i18n="note">Short note (optional)</label>
+    <input type="text" id="note" maxlength="120">
+
+    <button id="generateBtn" data-i18n="generate">Generate listing</button>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <div class="result-head">
+      <h2 data-i18n="resultTitle">Your listing</h2>
+      <span id="engineBadge" data-engine="offline">Offline mode</span>
+    </div>
+    <div id="rTitle"></div>
+    <div id="rDesc"></div>
+    <div class="price-row"><span data-i18n="price">Suggested price</span>: <b id="rPrice"></b></div>
+    <div id="rTags"></div>
+    <button id="copyBtn" data-i18n="copy">Copy listing</button>
+  </div>
+
+  <footer>
+    Hybrid AI: on-device first, cloud fallback, offline templates last.<br>
+    Built for #BuildHybridAI 2026 · Algeria
+  </footer>
+</div>
+
+<script src="templates.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
